@@ -1,0 +1,43 @@
+/* Prism Breaker page chrome: a dark room, one glowing cabinet screen. */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #05030f radial-gradient(1200px 700px at 50% 30%, #170b38 0%, #05030f 62%);
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: #cfc8ff;
+}
+
+.cabinet {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 12px;
+}
+
+#stage {
+  width: min(96vw, 1152px);
+  height: auto;
+  aspect-ratio: 3 / 2;
+  background: #07031a;
+  border: 2px solid #3b2a7a;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 4px #0b0620,
+    0 0 34px rgba(94, 60, 255, 0.55),
+    0 0 110px rgba(0, 229, 255, 0.22);
+  cursor: none;
+}
+
+.hint {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8d84c9;
+}
