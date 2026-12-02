@@ -226,9 +226,6 @@ export class Game {
   _collideWalls(ball) {
     if (ball.x < ball.r) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); this.sound.wallBounce(); }
     if (ball.x > STAGE_W - ball.r) { ball.x = STAGE_W - ball.r; ball.vx = -Math.abs(ball.vx); this.sound.wallBounce(); }
-    if (ball.y < ball.r + 64 && ball.vy < 0 && ball.y < ball.r + 4) {
-      // the HUD band's lower edge acts as the ceiling
-    }
     if (ball.y < ball.r) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); this.sound.wallBounce(); }
   }
 
@@ -239,11 +236,14 @@ export class Game {
     if (ball.y + ball.r < top || ball.y - ball.r > top + this.paddle.h) return;
     if (ball.x < this.paddle.x - ball.r || ball.x > this.paddle.x + width + ball.r) return;
     const center = this.paddle.x + width / 2;
-    const offset = Math.max(-1, Math.min(1, (ball.x - center) / (width / 2)));
+    let offset = Math.max(-1, Math.min(1, (ball.x - center) / (width / 2)));
+    // A dead-centre hit would send the ball straight up and down the same
+    // channel forever; nudge it a breath off axis so the rally always moves.
+    if (Math.abs(offset) < 0.05) offset = this.random.next() < 0.5 ? -0.07 : 0.07;
     const angle = offset * MAX_BOUNCE_ANGLE;
     const speed = Math.min(BALL_MAX_SPEED, ballSpeed(ball) + this.rallyBricks * BALL_RALLY_SPEED);
-    ball.vx = Math.sin(angle) * speed * (this.slowActive() ? 0.62 : 1);
-    ball.vy = -Math.cos(angle) * speed * (this.slowActive() ? 0.62 : 1);
+    ball.vx = Math.sin(angle) * speed;
+    ball.vy = -Math.cos(angle) * speed;
     ball.y = top - ball.r - 0.5;
     this.rallyBricks = 0; // the rally ends; the combo resets
     this.sound.paddleBounce();
@@ -446,21 +446,26 @@ export class Game {
   // itself, tracking the lowest ball, for a fixed number of fixed-length steps
   // from a fixed seed. Deterministic, and the render is the game's own.
 
-  autopilotStep(dt) {
+  autopilotStep(dt, recover = true, aimError = 0) {
     const live = this.balls.filter((b) => !b.stuck);
     if (live.length > 0) {
       const target = live.reduce((a, b) => (a.y > b.y ? a : b));
       const width = paddleWidth(this.paddle, this.nowMs);
       const center = this.paddle.x + width / 2;
-      const dx = target.x - center;
+      // Aim a little off the ball's centre, drifting slowly, so returns leave
+      // at an angle and the rally keeps travelling instead of bouncing
+      // straight up and down one cleared channel. aimError widens the miss
+      // on purpose: the game-over scene is staged by a fallible pilot.
+      const aim = target.x + 34 * Math.sin(this.nowMs * 0.00035) + aimError * Math.sin(this.nowMs * 0.0011);
+      const dx = aim - center;
       this.paddle.x += Math.max(-PADDLE_SPEED * 1.35 * dt, Math.min(PADDLE_SPEED * 1.35 * dt, dx));
       this.paddle.x = Math.max(6, Math.min(STAGE_W - 6 - width, this.paddle.x));
       this.input.pointerX = null;
     }
     if (this.state === 'ready') this._launch();
     this.update(dt);
-    // The autopilot never pauses and never loses the run mid-scene.
-    if (this.state === 'gameover') {
+    // The autopilot never pauses; with recover set it never loses the run mid-scene.
+    if (this.state === 'gameover' && recover) {
       this.lives = 2;
       this._serveBall();
       this.state = 'ready';

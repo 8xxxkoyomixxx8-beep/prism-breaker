@@ -53,6 +53,7 @@ function preflightFindings(root: string): PreflightFinding[] {
   // and every script file collected for the reference scan below.
   let entries = 0;
   let totalBytes = 0;
+  let textBytes = 0;
   const scripts: string[] = [];
   const walk = (dir: string, rel: string): void => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -63,7 +64,9 @@ function preflightFindings(root: string): PreflightFinding[] {
       if (e.isSymbolicLink()) problem(`game/${path} is a symbolic link (game/ holds plain files only)`);
       else if (e.isDirectory()) walk(full, path);
       else if (e.isFile()) {
-        totalBytes += statSync(full).size;
+        const size = statSync(full).size;
+        totalBytes += size;
+        if (/\.(html|js|mjs|css|json)$/.test(path)) textBytes += size;
         if (path.endsWith('.js') || path.endsWith('.mjs')) scripts.push(full);
       }
     }
@@ -72,6 +75,7 @@ function preflightFindings(root: string): PreflightFinding[] {
   if (entries > 993) problem(`game/ holds ${entries} files and directories (max 993)`);
   if (totalBytes > 50331648) problem(`game/'s files total ${totalBytes} bytes (max 50331648)`);
   ok(`game/ tree walked: ${entries} entries, ${totalBytes} bytes, ${scripts.length} script files`);
+  ok(`game/ source text: ${textBytes} bytes (the dossier text cap is 163840; sources past it are truncated)`);
 
   // References: every src/href in index.html and every static import in the game's
   // scripts must resolve to a file inside game/ (or be a data: URI); a network URL,

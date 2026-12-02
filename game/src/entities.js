@@ -3,7 +3,7 @@
 // piece is made, where its rectangle is, and how it drifts frame to frame.
 
 import {
-  BALL_R, BRICK_GAP, BRICK_H, BRICK_W, PADDLE_H, PADDLE_W, PADDLE_Y,
+  BALL_R, BRICK_GAP, BRICK_H, BRICK_W, PADDLE_H, PADDLE_W, PADDLE_WIDE_SCALE, PADDLE_Y,
   POWERUP_H, POWERUP_W, STAGE_W, WALL_LEFT, WALL_TOP,
 } from './config.js';
 
@@ -29,7 +29,7 @@ export function createPaddle() {
 }
 
 export function paddleWidth(paddle, now) {
-  return paddle.w * (now < paddle.wideUntil ? 1.55 : 1);
+  return paddle.w * (now < paddle.wideUntil ? PADDLE_WIDE_SCALE : 1);
 }
 
 export function createBall(x, y, angle, speed) {

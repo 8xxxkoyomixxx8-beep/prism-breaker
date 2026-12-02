@@ -253,15 +253,17 @@ function drawHud(ctx, game) {
   glowText(ctx, 'WAVE', STAGE_W - 26, 22, { size: 13, color: '#8d84c9', align: 'right' });
   glowText(ctx, String(game.wave).padStart(2, '0'), STAGE_W - 26, 46, { size: 24, color: '#3dffc8', align: 'right' });
 
-  // Lives, counted as spare paddles in the top-right corner under the wave.
+  // Lives, counted as spare paddles in the HUD band beside the score (the
+  // top-right belongs to the wave number; the two must never overlap).
+  glowText(ctx, 'LIVES', 150, 22, { size: 13, color: '#8d84c9' });
   for (let i = 0; i < Math.max(0, game.lives); i++) {
-    const w = 26;
-    const x = STAGE_W - 26 - w - i * (w + 7);
+    const w = 24;
+    const x = 150 + i * (w + 7);
     ctx.save();
     ctx.shadowColor = '#00e5ff';
     ctx.shadowBlur = 6;
     ctx.fillStyle = '#19c8e8';
-    roundRect(ctx, x, 55, w, 5, 2.5);
+    roundRect(ctx, x, 42, w, 6, 3);
     ctx.fill();
     ctx.restore();
   }
